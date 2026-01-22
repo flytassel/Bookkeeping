@@ -145,6 +145,7 @@ class _AddRecordPageState extends State<AddRecordPage> with SingleTickerProvider
     final categories = _tabController.index == 0 ? _expenseCategories : _incomeCategories;
 
     return Scaffold(
+      resizeToAvoidBottomInset: false, // 防止键盘弹出时挤压布局
       appBar: AppBar(
         title: const Text('记账'),
         bottom: TabBar(
@@ -155,166 +156,190 @@ class _AddRecordPageState extends State<AddRecordPage> with SingleTickerProvider
           ],
         ),
       ),
-      body: Column(
-        children: [
-          // 金额显示区域
-          Container(
-            padding: const EdgeInsets.all(20),
-            alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: (_tabController.index == 0 ? Colors.red : Colors.green).withOpacity(0.1),
-                      child: Icon(
-                        _categoryIcons[_selectedCategory] ?? Icons.category,
-                        color: _tabController.index == 0 ? Colors.red : Colors.green,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(_selectedCategory, style: const TextStyle(fontSize: 18)),
-                  ],
-                ),
-                Text(
-                  _amount,
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.bold,
-                    color: _tabController.index == 0 ? Colors.redAccent : Colors.green,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          
-          // 分类网格
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // 金额显示区域
+            Container(
+              padding: const EdgeInsets.all(16),
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('常用类别', style: TextStyle(color: Colors.grey)),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        childAspectRatio: 1.0,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: (_tabController.index == 0 ? Colors.red : Colors.green).withOpacity(0.1),
+                        child: Icon(
+                          _categoryIcons[_selectedCategory] ?? Icons.category,
+                          color: _tabController.index == 0 ? Colors.red : Colors.green,
+                        ),
                       ),
-                      itemCount: categories.length,
-                      itemBuilder: (context, index) {
-                        final cat = categories[index];
-                        final isSelected = _selectedCategory == cat;
-                        return GestureDetector(
-                          onTap: () => setState(() => _selectedCategory = cat),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: isSelected ? Colors.teal.withOpacity(0.1) : Colors.grey[100],
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: isSelected ? Colors.teal : Colors.transparent,
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  _categoryIcons[cat] ?? Icons.category,
-                                  size: 20,
-                                  color: isSelected ? Colors.teal : Colors.black54,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  cat,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: isSelected ? Colors.teal : Colors.black87,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                      const SizedBox(width: 10),
+                      Text(_selectedCategory, style: const TextStyle(fontSize: 18)),
+                    ],
                   ),
-                  
-                  // 备注
-                  TextField(
-                    controller: _remarkController,
-                    decoration: const InputDecoration(
-                      hintText: '备注...',
-                      border: InputBorder.none,
-                      prefixIcon: Icon(Icons.notes, size: 20),
+                  Text(
+                    _amount,
+                    style: TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                      color: _tabController.index == 0 ? Colors.redAccent : Colors.green,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+            
+            // 分类网格
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('常用类别', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: GridView.builder(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          childAspectRatio: 1.0,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
+                        itemCount: categories.length,
+                        itemBuilder: (context, index) {
+                          final cat = categories[index];
+                          final isSelected = _selectedCategory == cat;
+                          return GestureDetector(
+                            onTap: () => setState(() => _selectedCategory = cat),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: isSelected ? Colors.teal.withOpacity(0.1) : Colors.grey[100],
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isSelected ? Colors.teal : Colors.transparent,
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    _categoryIcons[cat] ?? Icons.category,
+                                    size: 18,
+                                    color: isSelected ? Colors.teal : Colors.black54,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    cat,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isSelected ? Colors.teal : Colors.black87,
+                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    
+                    // 备注
+                    TextField(
+                      controller: _remarkController,
+                      style: const TextStyle(fontSize: 14),
+                      decoration: const InputDecoration(
+                        hintText: '备注...',
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(vertical: 8),
+                        border: InputBorder.none,
+                        prefixIcon: Icon(Icons.notes, size: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
 
-          // 数字键盘
-          Container(
-            color: Colors.white,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+            // 数字键盘
+            Container(
+              color: Colors.white,
+              height: 220, // 稍微降低键盘高度以适应更多机型
+              child: Row(
+                children: [
+                // 左侧 3x4 数字键
                 Expanded(
                   flex: 3,
                   child: Column(
                     children: [
-                      Row(
-                        children: [
-                          _buildKey('1'), _buildKey('2'), _buildKey('3'),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            _buildKey('1'), _buildKey('2'), _buildKey('3'),
+                          ],
+                        ),
                       ),
-                      Row(
-                        children: [
-                          _buildKey('4'), _buildKey('5'), _buildKey('6'),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            _buildKey('4'), _buildKey('5'), _buildKey('6'),
+                          ],
+                        ),
                       ),
-                      Row(
-                        children: [
-                          _buildKey('7'), _buildKey('8'), _buildKey('9'),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            _buildKey('7'), _buildKey('8'), _buildKey('9'),
+                          ],
+                        ),
                       ),
-                      Row(
-                        children: [
-                          _buildKey('.'), _buildKey('0'), _buildKey('00'),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            _buildKey('.'), _buildKey('0'), _buildKey('00'),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
+                // 右侧功能键
                 Expanded(
                   flex: 1,
                   child: Column(
                     children: [
-                      _buildKey('delete', icon: Icons.backspace_outlined),
-                      GestureDetector(
-                        onTap: () {}, // 占位
-                        child: Container(
-                          height: 60,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey[200]!, width: 0.5),
+                      Expanded(child: _buildKey('delete', icon: Icons.backspace_outlined)),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {}, // 占位：再记
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.grey[200]!, width: 0.5),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text('再记', style: TextStyle(fontSize: 16)),
                           ),
-                          alignment: Alignment.center,
-                          child: const Text('再记', style: TextStyle(fontSize: 16)),
                         ),
                       ),
-                      GestureDetector(
-                        onTap: _saveRecord,
-                        child: Container(
-                          height: 120,
-                          color: Colors.blue,
-                          alignment: Alignment.center,
-                          child: const Text('保存', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      Expanded(
+                        flex: 2,
+                        child: InkWell(
+                          onTap: _saveRecord,
+                          child: Container(
+                            color: Colors.blue,
+                            alignment: Alignment.center,
+                            child: const Text(
+                              '保存',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],

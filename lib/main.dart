@@ -82,26 +82,37 @@ class _MyHomePageState extends State<MyHomePage> {
     Navigator.pop(context);
   }
 
+  bool _isNavigating = false;
   Future<void> _showAddRecordDialog() async {
-    if (_tableId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('未连接到飞书数据表')),
-      );
+    if (_isNavigating || _tableId == null) {
+      if (_tableId == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('未连接到飞书数据表')),
+        );
+      }
       return;
     }
 
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AddRecordPage(
-          feishuService: _feishuService,
-          tableId: _tableId!,
-        ),
-      ),
-    );
+    setState(() => _isNavigating = true);
 
-    if (result == true) {
-      _initFeishu(); // 刷新数据
+    try {
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => AddRecordPage(
+            feishuService: _feishuService,
+            tableId: _tableId!,
+          ),
+        ),
+      );
+
+      if (result == true) {
+        _initFeishu(); // 刷新数据
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isNavigating = false);
+      }
     }
   }
 

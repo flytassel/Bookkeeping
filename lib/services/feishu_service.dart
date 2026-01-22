@@ -29,11 +29,18 @@ class FeishuService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data['code'] == 0) {
+      if (data['code'].toString() == '0') {
         _tenantAccessToken = data['tenant_access_token'];
         // Token typically expires in 2 hours (7200 seconds)
-        _tokenExpiry =
-            DateTime.now().add(Duration(seconds: data['expire'] ?? 7100));
+        int expireSeconds = 7100;
+        if (data['expire'] != null) {
+          if (data['expire'] is int) {
+            expireSeconds = data['expire'];
+          } else if (data['expire'] is String) {
+            expireSeconds = int.tryParse(data['expire']) ?? 7100;
+          }
+        }
+        _tokenExpiry = DateTime.now().add(Duration(seconds: expireSeconds));
         return _tenantAccessToken!;
       } else {
         throw Exception('Failed to get token: ${data['msg']}');
@@ -58,8 +65,12 @@ class FeishuService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data['code'] == 0) {
-        return List<Map<String, dynamic>>.from(data['data']['items']);
+      if (data['code'].toString() == '0') {
+        final items = data['data']?['items'];
+        if (items is List) {
+          return items.map((e) => Map<String, dynamic>.from(e)).toList();
+        }
+        return [];
       } else {
         throw Exception('Failed to get tables: ${data['msg']}');
       }
@@ -83,8 +94,12 @@ class FeishuService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data['code'] == 0) {
-        return List<Map<String, dynamic>>.from(data['data']['items']);
+      if (data['code'].toString() == '0') {
+        final items = data['data']?['items'];
+        if (items is List) {
+          return items.map((e) => Map<String, dynamic>.from(e)).toList();
+        }
+        return [];
       } else {
         throw Exception('Failed to get fields: ${data['msg']}');
       }
@@ -108,8 +123,12 @@ class FeishuService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data['code'] == 0) {
-        return List<Map<String, dynamic>>.from(data['data']['items']);
+      if (data['code'].toString() == '0') {
+        final items = data['data']?['items'];
+        if (items is List) {
+          return items.map((e) => Map<String, dynamic>.from(e)).toList();
+        }
+        return [];
       } else {
         throw Exception('Failed to get records: ${data['msg']}');
       }
@@ -136,7 +155,7 @@ class FeishuService {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data['code'] != 0) {
+      if (data['code'].toString() != '0') {
         throw Exception('Failed to add record: ${data['msg']}');
       }
     } else {

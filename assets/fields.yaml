@@ -1,0 +1,22 @@
+fields:
+  - id: fldZG8lpMc
+    name: 备注
+    type: text
+  - id: fldLpZIUgn
+    name: 日期
+    type: date
+  - id: fldKvul64B
+    name: 分类
+    type: select
+  - id: fldoOPSNxH
+    name: 金额
+    type: number
+  - id: fldHvZfdOQ
+    name: 收支
+    type: select
+  - id: fldiuWofRD
+    name: 流水
+    type: formula
+  - id: fldIsKgNq4
+    name: 月份
+    type: formula
